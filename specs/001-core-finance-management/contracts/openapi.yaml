@@ -1,0 +1,904 @@
+openapi: 3.1.0
+info:
+  title: ChatSpend Core Finance API
+  version: 1.0.0
+  description: |
+    Hợp đồng REST JSON cho tính năng quản lý tài chính cá nhân cốt lõi.
+    Mọi response thành công dùng envelope `data` (và `meta` khi có phân trang).
+    Mọi lỗi dùng envelope `error` với mã lỗi ổn định để frontend xử lý.
+    Số tiền được trao đổi dưới dạng chuỗi thập phân để giữ độ chính xác.
+servers:
+  - url: http://localhost:3000/api
+    description: Môi trường phát triển cục bộ
+
+tags:
+  - name: Health
+    description: Kiểm tra trạng thái dịch vụ
+  - name: Wallets
+    description: Quản lý ví tiền
+  - name: Categories
+    description: Quản lý danh mục thu chi
+  - name: Transactions
+    description: Quản lý giao dịch thu chi
+  - name: Statistics
+    description: Tra cứu và thống kê
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Kiểm tra dịch vụ còn hoạt động
+      responses:
+        '200':
+          description: Dịch vụ hoạt động bình thường
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [status]
+                    properties:
+                      status:
+                        type: string
+                        const: ok
+
+  /wallets:
+    get:
+      tags: [Wallets]
+      operationId: listWallets
+      summary: Lấy danh sách ví kèm số dư hiện tại
+      responses:
+        '200':
+          description: Danh sách ví
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletListResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Wallets]
+      operationId: createWallet
+      summary: Tạo ví mới
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WalletCreate'
+      responses:
+        '201':
+          description: Ví được tạo
+          headers:
+            Location:
+              description: URL của ví vừa tạo
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /wallets/{walletId}:
+    parameters:
+      - $ref: '#/components/parameters/WalletIdPath'
+    get:
+      tags: [Wallets]
+      operationId: getWallet
+      summary: Lấy chi tiết một ví
+      responses:
+        '200':
+          description: Chi tiết ví
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags: [Wallets]
+      operationId: updateWallet
+      summary: Cập nhật tên, loại hoặc số dư ban đầu của ví
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WalletUpdate'
+      responses:
+        '200':
+          description: Ví sau khi cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Wallets]
+      operationId: deleteWallet
+      summary: Xóa ví chưa có giao dịch
+      responses:
+        '204':
+          description: Ví đã được xóa
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /categories:
+    get:
+      tags: [Categories]
+      operationId: listCategories
+      summary: Lấy danh sách danh mục, có thể lọc theo loại
+      parameters:
+        - $ref: '#/components/parameters/CategoryTypeQuery'
+      responses:
+        '200':
+          description: Danh sách danh mục
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Categories]
+      operationId: createCategory
+      summary: Tạo danh mục thu hoặc chi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryCreate'
+      responses:
+        '201':
+          description: Danh mục được tạo
+          headers:
+            Location:
+              description: URL của danh mục vừa tạo
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /categories/{categoryId}:
+    parameters:
+      - $ref: '#/components/parameters/CategoryIdPath'
+    get:
+      tags: [Categories]
+      operationId: getCategory
+      summary: Lấy chi tiết một danh mục
+      responses:
+        '200':
+          description: Chi tiết danh mục
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags: [Categories]
+      operationId: updateCategory
+      summary: Cập nhật danh mục; không đổi loại nếu đang được sử dụng
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryUpdate'
+      responses:
+        '200':
+          description: Danh mục sau khi cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Categories]
+      operationId: deleteCategory
+      summary: Xóa danh mục chưa được giao dịch sử dụng
+      responses:
+        '204':
+          description: Danh mục đã được xóa
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /transactions:
+    get:
+      tags: [Transactions]
+      operationId: listTransactions
+      summary: Tìm kiếm, lọc và phân trang giao dịch
+      parameters:
+        - $ref: '#/components/parameters/KeywordQuery'
+        - $ref: '#/components/parameters/FromDateQuery'
+        - $ref: '#/components/parameters/ToDateQuery'
+        - $ref: '#/components/parameters/CategoryIdQuery'
+        - $ref: '#/components/parameters/WalletIdQuery'
+        - $ref: '#/components/parameters/PageQuery'
+        - $ref: '#/components/parameters/PageSizeQuery'
+      responses:
+        '200':
+          description: Danh sách giao dịch và metadata phân trang
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Transactions]
+      operationId: createTransaction
+      summary: Thêm giao dịch thu hoặc chi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionCreate'
+      responses:
+        '201':
+          description: Giao dịch được tạo; số dư ví được cập nhật khi đọc
+          headers:
+            Location:
+              description: URL của giao dịch vừa tạo
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /transactions/{transactionId}:
+    parameters:
+      - $ref: '#/components/parameters/TransactionIdPath'
+    get:
+      tags: [Transactions]
+      operationId: getTransaction
+      summary: Lấy chi tiết một giao dịch
+      responses:
+        '200':
+          description: Chi tiết giao dịch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags: [Transactions]
+      operationId: updateTransaction
+      summary: Cập nhật giao dịch; số dư ví tự phản ánh khi đọc
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionUpdate'
+      responses:
+        '200':
+          description: Giao dịch sau khi cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Transactions]
+      operationId: deleteTransaction
+      summary: Xóa giao dịch
+      responses:
+        '204':
+          description: Giao dịch đã được xóa
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /statistics:
+    get:
+      tags: [Statistics]
+      operationId: getStatistics
+      summary: Tổng thu, tổng chi, chênh lệch và tổng số dư ví
+      parameters:
+        - $ref: '#/components/parameters/KeywordQuery'
+        - $ref: '#/components/parameters/FromDateQuery'
+        - $ref: '#/components/parameters/ToDateQuery'
+        - $ref: '#/components/parameters/CategoryIdQuery'
+        - $ref: '#/components/parameters/WalletIdQuery'
+      responses:
+        '200':
+          description: Tổng hợp tài chính
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatisticsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  parameters:
+    WalletIdPath:
+      name: walletId
+      in: path
+      required: true
+      description: UUID của ví
+      schema:
+        type: string
+        format: uuid
+    CategoryIdPath:
+      name: categoryId
+      in: path
+      required: true
+      description: UUID của danh mục
+      schema:
+        type: string
+        format: uuid
+    TransactionIdPath:
+      name: transactionId
+      in: path
+      required: true
+      description: UUID của giao dịch
+      schema:
+        type: string
+        format: uuid
+    CategoryTypeQuery:
+      name: type
+      in: query
+      required: false
+      description: Lọc danh mục theo loại Thu hoặc Chi
+      schema:
+        $ref: '#/components/schemas/CategoryType'
+    KeywordQuery:
+      name: keyword
+      in: query
+      required: false
+      description: Từ khóa tìm trong ghi chú, tên danh mục và tên ví (không phân biệt hoa/thường)
+      schema:
+        type: string
+        maxLength: 200
+    FromDateQuery:
+      name: from
+      in: query
+      required: false
+      description: Ngày bắt đầu (bao gồm)
+      schema:
+        type: string
+        format: date
+    ToDateQuery:
+      name: to
+      in: query
+      required: false
+      description: Ngày kết thúc (bao gồm); phải lớn hơn hoặc bằng `from` nếu có cả hai
+      schema:
+        type: string
+        format: date
+    CategoryIdQuery:
+      name: categoryId
+      in: query
+      required: false
+      description: Lọc theo UUID danh mục
+      schema:
+        type: string
+        format: uuid
+    WalletIdQuery:
+      name: walletId
+      in: query
+      required: false
+      description: Lọc theo UUID ví
+      schema:
+        type: string
+        format: uuid
+    PageQuery:
+      name: page
+      in: query
+      required: false
+      description: Trang hiện tại, bắt đầu từ 1
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSizeQuery:
+      name: pageSize
+      in: query
+      required: false
+      description: Số giao dịch mỗi trang
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  schemas:
+    WalletType:
+      type: string
+      enum: [cash, bank, e_wallet, other]
+      description: Loại ví; tương ứng Tiền mặt, Ngân hàng, Ví điện tử, Khác
+    CategoryType:
+      type: string
+      enum: [income, expense]
+      description: Loại Thu (income) hoặc Chi (expense)
+    NonNegativeMoney:
+      type: string
+      pattern: '^\d{1,13}(\.\d{1,2})?$'
+      description: Chuỗi số thập phân không âm, tối đa 2 chữ số thập phân
+      examples: ['0.00', '100000.00']
+    PositiveMoney:
+      type: string
+      pattern: '^(?!0+(\.0{1,2})?$)\d{1,13}(\.\d{1,2})?$'
+      description: Chuỗi số thập phân lớn hơn 0, tối đa 2 chữ số thập phân
+      examples: ['1000.00', '250000.50']
+    SignedMoney:
+      type: string
+      pattern: '^-?\d{1,13}(\.\d{1,2})?$'
+      description: Chuỗi số thập phân có thể âm, tối đa 2 chữ số thập phân
+      examples: ['-50000.00', '100000.00']
+
+    Wallet:
+      type: object
+      additionalProperties: false
+      required: [id, name, type, initialBalance, currentBalance, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        type:
+          $ref: '#/components/schemas/WalletType'
+        initialBalance:
+          $ref: '#/components/schemas/NonNegativeMoney'
+        currentBalance:
+          $ref: '#/components/schemas/SignedMoney'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    WalletCreate:
+      type: object
+      additionalProperties: false
+      required: [name, type, initialBalance]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        type:
+          $ref: '#/components/schemas/WalletType'
+        initialBalance:
+          $ref: '#/components/schemas/NonNegativeMoney'
+
+    WalletUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        type:
+          $ref: '#/components/schemas/WalletType'
+        initialBalance:
+          $ref: '#/components/schemas/NonNegativeMoney'
+
+    WalletListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Wallet'
+
+    WalletResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Wallet'
+
+    Category:
+      type: object
+      additionalProperties: false
+      required: [id, name, type, icon, color, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        type:
+          $ref: '#/components/schemas/CategoryType'
+        icon:
+          type: string
+          minLength: 1
+          maxLength: 50
+        color:
+          type: string
+          pattern: '^#[0-9A-Fa-f]{6}$'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CategoryCreate:
+      type: object
+      additionalProperties: false
+      required: [name, type, icon, color]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        type:
+          $ref: '#/components/schemas/CategoryType'
+        icon:
+          type: string
+          minLength: 1
+          maxLength: 50
+        color:
+          type: string
+          pattern: '^#[0-9A-Fa-f]{6}$'
+
+    CategoryUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        type:
+          $ref: '#/components/schemas/CategoryType'
+        icon:
+          type: string
+          minLength: 1
+          maxLength: 50
+        color:
+          type: string
+          pattern: '^#[0-9A-Fa-f]{6}$'
+
+    CategoryListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+
+    CategoryResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Category'
+
+    WalletRef:
+      type: object
+      additionalProperties: false
+      required: [id, name, type]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/WalletType'
+
+    CategoryRef:
+      type: object
+      additionalProperties: false
+      required: [id, name, type, icon, color]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/CategoryType'
+        icon:
+          type: string
+        color:
+          type: string
+          pattern: '^#[0-9A-Fa-f]{6}$'
+
+    Transaction:
+      type: object
+      additionalProperties: false
+      required:
+        [id, wallet, category, type, amount, transactionDate, note, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        wallet:
+          $ref: '#/components/schemas/WalletRef'
+        category:
+          $ref: '#/components/schemas/CategoryRef'
+        type:
+          $ref: '#/components/schemas/CategoryType'
+        amount:
+          $ref: '#/components/schemas/PositiveMoney'
+        transactionDate:
+          type: string
+          format: date
+        note:
+          type: [string, 'null']
+          maxLength: 500
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TransactionCreate:
+      type: object
+      additionalProperties: false
+      required: [walletId, categoryId, type, amount, transactionDate]
+      properties:
+        walletId:
+          type: string
+          format: uuid
+        categoryId:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/CategoryType'
+        amount:
+          $ref: '#/components/schemas/PositiveMoney'
+        transactionDate:
+          type: string
+          format: date
+        note:
+          type: [string, 'null']
+          maxLength: 500
+
+    TransactionUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        walletId:
+          type: string
+          format: uuid
+        categoryId:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/CategoryType'
+        amount:
+          $ref: '#/components/schemas/PositiveMoney'
+        transactionDate:
+          type: string
+          format: date
+        note:
+          type: [string, 'null']
+          maxLength: 500
+
+    PaginationMeta:
+      type: object
+      additionalProperties: false
+      required: [page, pageSize, total]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+
+    TransactionListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Transaction'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    TransactionResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Transaction'
+
+    FinancialSummary:
+      type: object
+      additionalProperties: false
+      required: [totalIncome, totalExpense, net, totalWalletBalance, transactionCount]
+      properties:
+        totalIncome:
+          $ref: '#/components/schemas/NonNegativeMoney'
+        totalExpense:
+          $ref: '#/components/schemas/NonNegativeMoney'
+        net:
+          $ref: '#/components/schemas/SignedMoney'
+        totalWalletBalance:
+          $ref: '#/components/schemas/SignedMoney'
+        transactionCount:
+          type: integer
+          minimum: 0
+
+    StatisticsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/FinancialSummary'
+
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      required: [field, message]
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - VALIDATION_ERROR
+                - NOT_FOUND
+                - CONFLICT
+                - INTERNAL_ERROR
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                $ref: '#/components/schemas/ErrorDetail'
+
+  responses:
+    BadRequest:
+      description: Dữ liệu đầu vào không hợp lệ
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            validation:
+              value:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Dữ liệu không hợp lệ
+                  details:
+                    - field: amount
+                      message: Số tiền phải lớn hơn 0
+    NotFound:
+      description: Không tìm thấy tài nguyên
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            notFound:
+              value:
+                error:
+                  code: NOT_FOUND
+                  message: Không tìm thấy tài nguyên
+    Conflict:
+      description: Xung đột dữ liệu (trùng tên hoặc tài nguyên đang được sử dụng)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            duplicate:
+              value:
+                error:
+                  code: CONFLICT
+                  message: Tên ví đã tồn tại
+            inUse:
+              value:
+                error:
+                  code: CONFLICT
+                  message: Không thể xóa ví đang có giao dịch
+    InternalError:
+      description: Lỗi không mong đợi phía máy chủ
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            internal:
+              value:
+                error:
+                  code: INTERNAL_ERROR
+                  message: Đã xảy ra lỗi, vui lòng thử lại sau
