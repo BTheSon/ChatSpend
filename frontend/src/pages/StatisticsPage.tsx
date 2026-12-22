@@ -10,6 +10,7 @@ import { getErrorMessage } from '../api/client';
 import { listCategories } from '../api/categories';
 import { getStatistics } from '../api/statistics';
 import { listWallets } from '../api/wallets';
+import { useFinanceRefresh } from '../context/FinanceRefreshContext';
 import {
   TransactionFilters,
   TransactionFilterValues,
@@ -32,6 +33,7 @@ const EMPTY_FILTERS: TransactionFilterValues = {
  * - Tổng số dư ví luôn là tổng số dư hiện tại của tất cả ví, không phụ thuộc bộ lọc.
  */
 export function StatisticsPage() {
+  const { revision } = useFinanceRefresh();
   const [wallets, setWallets] = useState<WalletType[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [filters, setFilters] = useState<TransactionFilterValues>(EMPTY_FILTERS);
@@ -69,7 +71,7 @@ export function StatisticsPage() {
     return () => {
       cancelled = true;
     };
-  }, [filters, loadSummary]);
+  }, [filters, loadSummary, revision]);
 
   function handleApplyFilters(nextFilters: TransactionFilterValues) {
     setFilters(nextFilters);

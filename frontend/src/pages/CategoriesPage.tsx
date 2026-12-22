@@ -7,6 +7,7 @@ import {
   listCategories,
   updateCategory,
 } from '../api/categories';
+import { useFinanceRefresh } from '../context/FinanceRefreshContext';
 import { CategoryForm } from '../features/categories/CategoryForm';
 import { CategoryList } from '../features/categories/CategoryList';
 import type { Category, CategoryInput, CategoryType } from '../types/api';
@@ -20,6 +21,7 @@ type TypeFilter = 'all' | CategoryType;
  *   hoặc trùng tên được hiển thị nguyên văn từ backend.
  */
 export function CategoriesPage() {
+  const { revision } = useFinanceRefresh();
   const [categories, setCategories] = useState<Category[]>([]);
   const [filterType, setFilterType] = useState<TypeFilter>('all');
   const [loading, setLoading] = useState(true);
@@ -41,7 +43,7 @@ export function CategoriesPage() {
 
   useEffect(() => {
     void loadCategories(filterType);
-  }, [filterType, loadCategories]);
+  }, [filterType, loadCategories, revision]);
 
   function openCreateForm() {
     setEditingCategory(null);

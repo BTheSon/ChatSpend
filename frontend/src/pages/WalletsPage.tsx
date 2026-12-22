@@ -7,6 +7,7 @@ import {
   listWallets,
   updateWallet,
 } from '../api/wallets';
+import { useFinanceRefresh } from '../context/FinanceRefreshContext';
 import { WalletForm } from '../features/wallets/WalletForm';
 import { WalletList } from '../features/wallets/WalletList';
 import type { Wallet, WalletInput } from '../types/api';
@@ -18,6 +19,7 @@ import { formatCurrency } from '../utils/format';
  * luôn phản ánh dữ liệu mới nhất từ backend.
  */
 export function WalletsPage() {
+  const { revision } = useFinanceRefresh();
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export function WalletsPage() {
 
   useEffect(() => {
     void loadWallets();
-  }, [loadWallets]);
+  }, [loadWallets, revision]);
 
   function openCreateForm() {
     setEditingWallet(null);

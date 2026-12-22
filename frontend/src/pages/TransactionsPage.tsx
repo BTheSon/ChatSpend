@@ -9,6 +9,7 @@ import {
   updateTransaction,
 } from '../api/transactions';
 import { listWallets } from '../api/wallets';
+import { useFinanceRefresh } from '../context/FinanceRefreshContext';
 import {
   TransactionFilters,
   TransactionFilterValues,
@@ -52,6 +53,7 @@ function hasActiveFilters(filters: TransactionFilterValues): boolean {
  * 3. Tìm kiếm/lọc kết hợp nhiều điều kiện (AND), phân trang và trạng thái rỗng.
  */
 export function TransactionsPage() {
+  const { revision } = useFinanceRefresh();
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -112,7 +114,7 @@ export function TransactionsPage() {
     return () => {
       cancelled = true;
     };
-  }, [filters, page, pageSize, loadReferenceData, loadTransactions]);
+  }, [filters, page, pageSize, loadReferenceData, loadTransactions, revision]);
 
   function openCreateForm() {
     setEditingTransaction(null);

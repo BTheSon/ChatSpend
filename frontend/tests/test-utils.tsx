@@ -2,6 +2,7 @@ import { ReactElement } from 'react';
 import { render, RenderResult } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
+import { App } from '../src/App';
 
 /** Render component trong MemoryRouter để test được component dùng NavLink/route. */
 export function renderWithRouter(
@@ -13,6 +14,15 @@ export function renderWithRouter(
       <Routes>
         <Route path="*" element={ui} />
       </Routes>
+    </MemoryRouter>,
+  );
+}
+
+/** Render toàn bộ App (kèm providers) trong MemoryRouter ở route chỉ định. */
+export function renderApp({ route = '/' }: { route?: string } = {}): RenderResult {
+  return render(
+    <MemoryRouter initialEntries={[route]}>
+      <App />
     </MemoryRouter>,
   );
 }

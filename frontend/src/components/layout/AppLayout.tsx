@@ -1,42 +1,35 @@
-import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, ListTree, ReceiptText, Wallet } from 'lucide-react';
+import { useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { AppSidebar } from './AppSidebar';
 
-const NAV_ITEMS = [
-  { to: '/wallets', label: 'Ví tiền', icon: Wallet },
-  { to: '/categories', label: 'Danh mục', icon: ListTree },
-  { to: '/transactions', label: 'Giao dịch', icon: ReceiptText },
-  { to: '/statistics', label: 'Thống kê', icon: LayoutDashboard },
-];
-
-/** Khung ứng dụng gồm sidebar điều hướng và vùng nội dung theo route con. */
+/**
+ * Shell dùng chung cho toàn bộ ứng dụng.
+ * State thu gọn sidebar nằm ở đây để giữ nhất quán khi điều hướng giữa các route con.
+ */
 export function AppLayout() {
+  const [collapsed, setCollapsed] = useState(false);
+  const location = useLocation();
+  const isManage = location.pathname === '/manage' || location.pathname.startsWith('/manage/');
+
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <span className="brand-mark">₫</span>
-          <div>
-            <div className="brand-name">ChatSpend</div>
-            <div className="brand-tagline">Tài chính cá nhân</div>
-          </div>
-        </div>
-        <nav className="main-nav" aria-label="Điều hướng chính">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-            >
-              <Icon size={18} aria-hidden="true" />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </nav>
-        <p className="sidebar-footnote">Quản lý ví, danh mục và giao dịch thu chi.</p>
-      </aside>
-      <main className="main-content">
-        <Outlet />
-      </main>
+    <div
+      className={`app-shell ${isManage ? 'app-shell-manage' : 'app-shell-chat'}${
+        collapsed ? ' app-shell-collapsed' : ''
+      }`}
+    >
+      <AppSidebar collapsed={collapsed} onToggleCollapse={() => setCollapsed((current) => !current)} />
+      <div className="app-body">
+        {isManage && (
+          <nav className="manage-topbar" aria-label="Điều hướng quản lý">
+            <Link to="/" className="manage-back-link">
+              <span aria-hidden="true">←</span> Quay lại Chat
+            </Link>
+          </nav>
+        )}
+        <main className={isManage ? 'main-content manage-content' : 'main-content chat-content'}>
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }
