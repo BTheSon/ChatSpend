@@ -1,6 +1,6 @@
 # Implementation Plan: Giao diện Chat-First và vỏ khung trò chuyện
 
-**Branch**: `003-chat-first-ai-finance` | **Date**: 2026-12-22 | **Spec**: [spec.md](./spec.md)
+**Branch**: `002-chat-first-ai-finance` | **Date**: 2026-12-22 | **Spec**: [spec.md](./spec.md)
 
 **Note**: Plan này được tạo bởi `/speckit.plan`; các quyết định kỹ thuật chi tiết
 nằm trong [research.md](./research.md).
@@ -114,7 +114,7 @@ cần điền.
 ### Documentation (this feature)
 
 ```text
-specs/003-chat-first-shell/
+specs/002-chat-first-shell/
 ├── plan.md                    # File này (/speckit.plan)
 ├── research.md                # Phase 0: quyết định kỹ thuật
 ├── data-model.md              # Phase 1: mô hình dữ liệu UI + thực thể hiện có

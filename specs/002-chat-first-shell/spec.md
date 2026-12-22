@@ -1,6 +1,6 @@
 # Feature Specification: Giao diện Chat-First và vỏ khung trò chuyện
 
-**Feature Branch**: `003-chat-first-ai-finance`
+**Feature Branch**: `002-chat-first-ai-finance`
 
 **Created**: 2026-12-22
 

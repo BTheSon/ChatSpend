@@ -1,6 +1,6 @@
 # Tasks: Giao diện Chat-First và vỏ khung trò chuyện
 
-**Input**: Design documents from `specs/003-chat-first-shell/`
+**Input**: Design documents from `specs/002-chat-first-shell/`
 
 **Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/ui-contract.md](./contracts/ui-contract.md), [quickstart.md](./quickstart.md)
 
@@ -18,7 +18,7 @@
 ## Path Conventions
 
 - **Web app**: `frontend/src/`, `frontend/tests/`
-- **Feature docs**: `specs/003-chat-first-shell/`
+- **Feature docs**: `specs/002-chat-first-shell/`
 - All commands run from the repository root unless a task says otherwise; frontend npm commands run in `frontend/`.
 
 ---
@@ -148,8 +148,8 @@
 
 - [X] T030 [P] Audit and polish keyboard/focus/ARIA behavior across `frontend/src/components/layout/AppSidebar.tsx`, `frontend/src/components/layout/AppLayout.tsx`, `frontend/src/pages/ChatWorkspacePage.tsx`, and `frontend/src/components/ui/Modal.tsx`, including Vietnamese accessible names, collapsed sidebar labels/titles, modal focus restoration, `role="status"` success notices, and `role="alert"` error regions.
 - [X] T031 [P] Run full frontend verification from `frontend/` using scripts in `frontend/package.json` (`npm test`, `npm run typecheck`, `npm run build`), and fix any failures only within `frontend/`.
-- [X] T032 [P] Run the manual validation scenarios in `specs/003-chat-first-shell/quickstart.md` against `frontend/` (with the existing backend from `specs/001-core-finance-management/quickstart.md`) covering `/`, sidebar, `/manage/*` direct reload, modal success/error/cancel, 001 CRUD regression, and narrow viewport behavior; fix any frontend-only discrepancies found.
-- [X] T033 [P] Perform final scope and constitution audit of `frontend/` changes against `specs/003-chat-first-shell/plan.md` and `.specify/memory/constitution.md`: confirm no `backend/` or PostgreSQL changes, no new dependencies in `frontend/package.json`, no AI/network calls from chat, explanatory comments on important new functions in `frontend/src/context/ChatSessionContext.tsx`, `frontend/src/features/transactions/ManualTransactionModal.tsx`, and `frontend/src/components/ui/Modal.tsx`, and no leftover floating AI button or legacy route references.
+- [X] T032 [P] Run the manual validation scenarios in `specs/002-chat-first-shell/quickstart.md` against `frontend/` (with the existing backend from `specs/001-core-finance-management/quickstart.md`) covering `/`, sidebar, `/manage/*` direct reload, modal success/error/cancel, 001 CRUD regression, and narrow viewport behavior; fix any frontend-only discrepancies found.
+- [X] T033 [P] Perform final scope and constitution audit of `frontend/` changes against `specs/002-chat-first-shell/plan.md` and `.specify/memory/constitution.md`: confirm no `backend/` or PostgreSQL changes, no new dependencies in `frontend/package.json`, no AI/network calls from chat, explanatory comments on important new functions in `frontend/src/context/ChatSessionContext.tsx`, `frontend/src/features/transactions/ManualTransactionModal.tsx`, and `frontend/src/components/ui/Modal.tsx`, and no leftover floating AI button or legacy route references.
 
 ---
 

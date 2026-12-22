@@ -1,6 +1,6 @@
 # UI Contract: Chat-First Shell và Quản lý thủ công
 
-**Feature**: `003-chat-first-shell`
+**Feature**: `002-chat-first-shell`
 
 **Date**: 2026-12-22
 
