@@ -245,14 +245,15 @@ curl -i -X POST http://localhost:3000/api/transactions \
 Sau đó tìm theo từ khóa (không phân biệt hoa/thường):
 
 ```bash
-curl -s "http://localhost:3000/api/transactions?keyword=luong&from=2026-12-01&to=2026-12-31&page=1&pageSize=20"
+curl -s "http://localhost:3000/api/transactions?keyword=l%C6%B0%C6%A1ng&from=2026-12-01&to=2026-12-31&page=1&pageSize=20"
 ```
 
 Kỳ vọng:
 
 - `data` chỉ chứa giao dịch khớp từ khóa (không phân biệt hoa/thường) trên ghi
   chú, tên danh mục hoặc tên ví. Tìm kiếm có phân biệt dấu tiếng Việt theo spec
-  hiện tại.
+  hiện tại; vì vậy dùng từ khóa `lương` (URL-encode thành `l%C6%B0%C6%A1ng`)
+  để khớp "Lương", còn `luong` không dấu sẽ không khớp.
 - `meta` có `page`, `pageSize`, `total`.
 - Giao dịch được sắp xếp theo `transactionDate` mới nhất trước, cùng ngày theo
   thứ tự ghi nhận gần nhất.
